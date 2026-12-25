@@ -166,7 +166,15 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Mat
 addEventListener('scroll',goal,{passive:true});
 const fonts=Promise.race([Promise.all(['900 60px Rubik','700 18px Rubik','italic 700 20px "Advent Pro"'].map(f=>new Promise(r=>{const go=n=>document.fonts.load(f,'Аб1').then(a=>a.length||n>40?r():setTimeout(go,50,n+1),r);go(0)}))),new Promise(r=>setTimeout(r,1600))]);
 document.fonts.addEventListener('loadingdone',()=>{if(bodyM){size();goal()}});
-Promise.all([load,fonts]).then(()=>{prep();size();goal();p=want;lay();
+/* видеокарта заранее готовит забор, телефон и чертёж, пока первая сцена ещё грузится: потом прокрутка к ним не дёргается */
+const frames=n=>new Promise(r=>{(function f(k){k?requestAnimationFrame(()=>f(k-1)):r()})(n)});
+const painted=new Promise(r=>{try{new PerformanceObserver((l,o)=>{if(l.getEntriesByName('first-contentful-paint').length){o.disconnect();r()}}).observe({type:'paint',buffered:true})}catch{r()}});
+const warm=calm?0:Promise.race([new Promise(r=>setTimeout(r,1200)),painted.then(()=>frames(1)).then(()=>{const box=document.createElement('div');box.inert=true;box.setAttribute('aria-hidden','true');box.style.cssText='position:fixed;inset:0;overflow:hidden;z-index:99;opacity:.004;pointer-events:none';
+ for(const q of['.fence','.sheet']){const o=document.querySelector(q),f=o.cloneNode(true);f.removeAttribute('id');f.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));f.querySelectorAll('video').forEach(e=>e.remove());
+  f.style.cssText=`position:absolute;left:0;top:0;width:100%;transform-origin:0 0;transform:scale(${Math.min(1,innerHeight/o.offsetHeight)})`;box.append(f)}
+ document.body.append(box);return frames(5).then(()=>box.remove())})]);
+size();goal();p=want;lay(); // земля и фото двора видны сразу, машина приедет после загрузки
+Promise.all([load,fonts,warm]).then(()=>{prep();size();goal();p=want;lay();
  if(calm||p>.05){stage.classList.remove('wait');S.th=p>.5?0:26;S.tau=p>.5?-3:0;shown=true;stick()}else{auto={D:(ox+60)/s};S.dx=auto.D;say('');stage.classList.add('wait')}
  let go=0,late=0;requestAnimationFrame(t=>{go=1;last=t;t0=late?t-DR:t;loop(t)});
  /* вкладка открыта в фоне и кадры не идут: машина сразу стоит на месте */

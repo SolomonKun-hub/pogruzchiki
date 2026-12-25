@@ -39,7 +39,7 @@ h1{font-size:min(8.2vw,15vh);line-height:.9}h1,.copy h2{pointer-events:none}
 .price small{display:block;font-weight:400;font-size:14px;letter-spacing:0;margin-top:6px}
 .ctl{position:absolute;z-index:3;left:var(--pad);bottom:26px;display:flex;align-items:center;gap:20px;pointer-events:none}
 .stick{pointer-events:auto;width:clamp(140px,23vh,206px);aspect-ratio:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:16%;flex:none;transition:transform .7s cubic-bezier(.2,1.3,.4,1)}
-.stick:active{cursor:grabbing}.wait .stick{transform:translateY(150%)}
+.stick:active{cursor:grabbing}.wait .stick{transform:translateY(150%)}.wait .say{opacity:0}
 .stick svg{width:100%;height:100%;display:block;overflow:visible}
 .stick text{font:italic 700 17px var(--g);fill:#cdd8e4;text-anchor:middle}
 .say{font:italic 700 24px/1.08 var(--g);max-width:9.6em;transition:opacity .4s}
