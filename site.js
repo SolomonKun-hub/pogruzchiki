@@ -29,15 +29,17 @@ async function copy(text,btn){let ok=true;try{await navigator.clipboard.writeTex
  const was=btn.dataset.t||(btn.dataset.t=btn.textContent);btn.textContent=ok?'Скопировано':'Выделите текст вручную';clearTimeout(btn.tm);btn.tm=setTimeout(()=>btn.textContent=was,2200)}
 
 /* шапка */
-const hd=$('#hd'),hdr=()=>hd.classList.toggle('on',scene.getBoundingClientRect().bottom<hd.offsetHeight+30);addEventListener('scroll',hdr,{passive:true});hdr();
+const hd=$('#hd'),hdr=()=>hd.classList.toggle('on',scene.getBoundingClientRect().bottom<innerHeight-24);addEventListener('scroll',hdr,{passive:true});hdr();
 
 /* видео: крутятся, только пока их видно */
-const coal=$('#vCoal');if(calm)coal.controls=true;else inView(coal,v=>v?coal.play().catch(()=>{}):coal.pause());
+let lastS=0;addEventListener('scroll',()=>{lastS=performance.now()},{passive:true});
+const rest=f=>{const t=setInterval(()=>{if(performance.now()-lastS>150){clearInterval(t);f()}},60);return t}; // включаем, когда прокрутка замерла: старт видео не дёргает страницу
+const coal=$('#vCoal');if(calm)coal.controls=true;else{let t=0;inView(coal,v=>{clearInterval(t);if(v)t=rest(()=>coal.play().catch(()=>{}));else coal.pause()})}
 const ph=$('#ph'),vc=$('#vCall'),tm=$('#tm');let sec=0,tick=0,auto1=0;
-function answer(){clearTimeout(auto1);ph.dataset.s='talk';sec=0;tm.textContent='0:00';clearInterval(tick);tick=setInterval(()=>{sec++;tm.textContent=`${sec/60|0}:${String(sec%60).padStart(2,'0')}`},1000);vc.play().catch(()=>{})}
-function hang(){clearTimeout(auto1);clearInterval(tick);ph.classList.remove('go');ph.dataset.s='ring';vc.pause();tm.textContent=sec?'звонок завершён':'пропущенный видеозвонок'}
+function answer(){clearTimeout(auto1);clearInterval(auto1);ph.dataset.s='talk';sec=0;tm.textContent='0:00';clearInterval(tick);tick=setInterval(()=>{sec++;tm.textContent=`${sec/60|0}:${String(sec%60).padStart(2,'0')}`},1000);vc.play().catch(()=>{})}
+function hang(){clearTimeout(auto1);clearInterval(auto1);clearInterval(tick);ph.classList.remove('go');ph.dataset.s='ring';vc.pause();tm.textContent=sec?'звонок завершён':'пропущенный видеозвонок'}
 $('#yes').onclick=answer;$('#no').onclick=hang;
-near(ph,()=>{vc.preload='auto';if(calm)return;ph.classList.add('go');auto1=setTimeout(answer,2400)},{threshold:.5});
+near(ph,()=>{vc.preload='auto';if(calm)return;ph.classList.add('go');auto1=setTimeout(()=>{auto1=rest(answer)},2400)},{threshold:.5});
 inView(ph,v=>{if(ph.dataset.s=='talk')v?vc.play().catch(()=>{}):vc.pause()});
 
 /* чертёж: стрела поднимается, размер растёт. Точки те же, что у машины на первом экране, только машина смотрит вправо */
@@ -145,7 +147,7 @@ near($('#eq'),()=>$('#eq').classList.add('go'),{threshold:.3});
 /* финал: пока листаете, проходит день. 907 приезжает, поднимает указатель с кнопками, солнце садится */
 {const sec=$('#end'),es=$('#es'),cv2=$('#ec'),c=cv2.getContext('2d'),et=$('#et'),sign=$('#sign'),bar=$('.bar'),M={th:-50,tau:0,dx:0,sp:0},BL=[[190,300,2],[134,303,-3],[186,264,-4],[124,264,3],[156,228,3]].map(([lx,ly,lr])=>({lx,ly,lr,st:0}));
  const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),cm=(st,k)=>{let i=0;while(i<st.length-2&&k>st[i+1][0])i++;const[a,x]=st[i],[b,y]=st[i+1],t=clamp((k-a)/(b-a)),p=hx(x),q=hx(y);return`rgb(${p.map((v,j)=>Math.round(mix(v,q[j],t)))})`};
- const SKY=[[0,'#a8d6f4'],[.14,'#cfe6ea'],[.27,'#fbe0b0'],[.44,'#f3b07c'],[.72,'#7a4460'],[1,'#1b2a47']],R1=[[0,'#a8d6f4'],[.14,'#cfe6ea'],[.27,'#ffecc0'],[.44,'#ffcf86'],[.72,'#f58a3a'],[1,'#f27a28']],R2=[[0,'#a8d6f4'],[.14,'#cfe6ea'],[.27,'#fee7b8'],[.44,'#fbc07c'],[.72,'#c65a35'],[1,'#b4492b']],R3=[[0,'#a8d6f4'],[.14,'#cfe6ea'],[.27,'#fce3b4'],[.44,'#f7b880'],[.72,'#8f4650'],[1,'#5a3049']],SUN=[[0,'#fff6d8'],[.5,'#fff0c4'],[1,'#ffe0a0']],GR=[[0,'#dfb678'],[.45,'#d79b5e'],[1,'#4b3038']],GL=[[0,'#e9c68d'],[.45,'#ffd08a'],[1,'#e08a4a']],TX=[[0,'#14233a'],[.44,'#14233a'],[.62,'#fff6e6'],[1,'#fff6e6']];
+ const SKY=[[0,'#a8d6f4'],[.14,'#cfe6ea'],[.27,'#fbe0b0'],[.44,'#f3b07c'],[.72,'#7a4460'],[1,'#1b2a47']],R1=[[0,'#a8d6f4'],[.14,'#cfe6ea'],[.27,'#ffecc0'],[.44,'#ffcf86'],[.72,'#f58a3a'],[1,'#f27a28']],R2=[[0,'#a8d6f4'],[.14,'#cfe6ea'],[.27,'#fee7b8'],[.44,'#fbc07c'],[.72,'#c65a35'],[1,'#b4492b']],R3=[[0,'#a8d6f4'],[.14,'#cfe6ea'],[.27,'#fce3b4'],[.44,'#f7b880'],[.72,'#8f4650'],[1,'#5a3049']],SUN=[[0,'#fff6d8'],[.5,'#fff0c4'],[1,'#ffe0a0']],GR=[[0,'#dfb678'],[.45,'#d79b5e'],[1,'#4b3038']],GL=[[0,'#e9c68d'],[.45,'#ffd08a'],[1,'#e08a4a']];
  let q0=7;const rn=()=>(q0=q0*16807%2147483647)/2147483647,ST=Array.from({length:44},()=>[rn(),rn()*.62,.7+rn()*1.3]),PB=Array.from({length:90},()=>[rn(),rn()**1.4,.5+rn()]);
  const fl=document.createElement('canvas');fl.width=600;fl.height=450;const fc=fl.getContext('2d'),mk=document.createElement('canvas'),mc=mk.getContext('2d');
  let w=0,h=0,r=1,s=1,ox=0,gy=0,sh2=0,small=0,on=0,run=0,last=0,kk=0,puff=[],post=0,sw=0;
@@ -166,7 +168,7 @@ near($('#eq'),()=>$('#eq').classList.add('go'),{threshold:.3});
   /* вечерний свет на машине */
   mc.setTransform(1,0,0,1,0,0);mc.globalCompositeOperation='source-atop';const e=ss(.35,1,k);if(e){const g2=mc.createLinearGradient(0,(gy-600*s)*r,0,gy*r);g2.addColorStop(0,`rgba(90,32,24,${.12*e})`);g2.addColorStop(1,`rgba(28,16,44,${.42*e})`);mc.fillStyle=g2;mc.fillRect(0,0,mk.width,mk.height)}
   c.setTransform(1,0,0,1,0,0);c.drawImage(mk,0,0);c.setTransform(s*r,0,0,s*r,X*r,(gy-GY*s)*r);for(const p of puff){c.fillStyle=`rgba(${k>.6?'255,236,214':'52,60,74'},${.2*(1-p.a)})`;c.beginPath();c.arc(p.x,p.y,6+p.a*28,0,7);c.fill()}
-  const a=q.bk(BP),z=calm?0:Math.sin(t*.0016)*.35;sign.style.transform=`translate(${X+a[0]*s}px,${gy+(a[1]-GY)*s}px) translate(-50%,-100%) rotate(${q.b/D+z}deg)`;sign.style.setProperty('--lit',ss(.7,.95,k));et.style.color=cm(TX,day)}
+  const a=q.bk(BP),z=calm?0:Math.sin(t*.0016)*.35;sign.style.transform=`translate(${X+a[0]*s}px,${gy+(a[1]-GY)*s}px) translate(-50%,-100%) rotate(${q.b/D+z}deg)`;sign.style.setProperty('--lit',ss(.7,.95,k));et.classList.toggle('lt',k>.6)}
  const goal2=()=>{const b=sec.getBoundingClientRect();return calm?1:clamp(-b.top/Math.max(1,b.height-h))};
  function set(k){const d=(w-ox)/s+260,e=1-Math.pow(1-clamp(k/.46),2.2),x=d*(1-e);const l=ss(.42,.9,k);M.th=mix(-50,HI,l);M.tau=mix(-6,-base(M.th),ss(.3,.55,k));
   const q=pose(M.th,M.tau),a=q.bk(BP)[0],lean=Math.abs(Math.sin(q.b))*sh2,y=Math.max(x<.6?0:x,(sw/2+lean+14-ox)/s-a);M.sp=Math.min(.4,Math.abs(M.dx-y)/86);if(M.sp<.002)M.sp=0;M.dx=y}
