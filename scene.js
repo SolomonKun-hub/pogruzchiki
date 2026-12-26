@@ -87,14 +87,14 @@ function machine(c,S,bl=bags,al=ba){const q=pose(S.th,S.tau),mv=Math.abs(S.dx)>.
 const BG=new Path2D('M5 4C3 3 4 1 7 2C17 5 29 5 39 2C42 1 43 3 41 4C39 11 39 17 41 24C43 25 42 27 39 26C29 23 17 23 7 26C4 27 3 25 5 24C7 17 7 11 5 4Z'),BB=new Path2D('M17 4.2C21 4.5 25 4.5 29 4.2V23.8C25 23.5 21 23.5 17 23.8Z');
 const bags=[[190,300,2],[134,303,-3],[186,264,-4],[124,264,3],[178,226,5],[126,226,-2],[132,190,4],[178,188,-5]].map(([x,y,r])=>({lx:x,ly:y,lr:r,st:0,x:0,y:0,r:0,vx:0,vy:0,vr:0,k:0}));
 function bag(c,x,y,r){c.save();c.translate(x,y);c.rotate(r*D);c.scale(2.35,1.8);c.translate(-23,-14);c.fillStyle='#fffdf7';c.fill(BG);c.fillStyle='#ffc21a';c.fill(BB);c.lineWidth=1.5;c.strokeStyle='#024b54';c.stroke(BG);c.restore()}
-const SL=[[-166,0],[-55,0],[56,0],[165,0],[-108,1],[2,1],[112,1],[4,2]];let gap=0,told=false,peak=false,thud=null,X0=300; // thud: удар мешка о землю, подключает звук
+const SL=[[-166,0],[-55,0],[56,0],[165,0],[-108,1],[2,1],[112,1],[4,2]];let gap=0,told=false,peak=false,X0=300;
 function load8(dt){if(ba<.02){for(const b of bags)b.st=0;return}const q=pose(S.th,S.tau),deg=q.b/D;gap-=dt;
  if(deg<-20&&gap<0){const b=[...bags].reverse().find(b=>b.st==0);if(b){const p=q.bk([b.lx,b.ly]),used=bags.filter(o=>o.st==2||o.st==3).map(o=>o.n);if(!used.length)X0=Math.max(248,Math.min(400,p[0]-110));b.n=SL.findIndex((_,i)=>!used.includes(i));b.st=3;b.x=p[0];b.y=p[1];b.r=b.lr+deg;const a=q.b-.12;b.vx=-Math.cos(a)*150+Math.random()*30;b.vy=-Math.sin(a)*90;b.vr=-40+Math.random()*60;b.age=0;b.dep=14+Math.random()*5;gap=.075}}
  if(joy[0]<-.3&&deg>-12&&gap<0){const b=[...bags].filter(b=>b.st==2).sort((a,c)=>c.n-a.n)[0];if(b){b.st=1;b.k=0;b.fx=b.x;b.fy=b.y;b.fr=b.r;gap=.07}}
  for(const b of bags){
   if(b.st==1){b.k+=dt/.42;const p=q.bk([b.lx,b.ly]),k=Math.min(1,b.k),e=k*k*(3-2*k);b.x=b.fx+(p[0]-b.fx)*e;b.y=b.fy+(p[1]-b.fy)*e-Math.sin(k*Math.PI)*90;b.r=b.fr+(b.lr+deg-b.fr)*e;if(k==1)b.st=0}
   if(b.st==3){b.age+=dt;b.vy+=2300*dt;b.x+=(X0+SL[b.n][0]-b.x)*(1-Math.exp(-dt*(1.2+b.age*6)))+b.vx*dt*Math.max(0,1-b.age*2.4);b.y+=b.vy*dt;b.r+=b.vr*dt;
-   const f=GY+b.dep-22-SL[b.n][1]*44;if(b.y>f){b.y=f;if(b.vy>420&&!b.hit){b.hit=1;b.vy*=-.16;b.vr*=.3}else{b.st=2;if(thud)thud();b.lv=SL[b.n][1];b.hit=0;b.tr=(Math.random()-.5)*9}}}
+   const f=GY+b.dep-22-SL[b.n][1]*44;if(b.y>f){b.y=f;if(b.vy>420&&!b.hit){b.hit=1;b.vy*=-.16;b.vr*=.3}else{b.st=2;b.lv=SL[b.n][1];b.hit=0;b.tr=(Math.random()-.5)*9}}}
   if(b.st==2){b.x+=(X0+SL[b.n][0]-b.x)*(1-Math.exp(-dt*9));if(Math.abs(b.r-b.tr)>.2)b.r+=(b.tr-b.r)*(1-Math.exp(-dt*18))}}
  if(user&&!peak&&S.th>HI-1&&p<.05&&bags.every(b=>b.st==0)){peak=true;say('400\u00a0кг на высоте 3\u00a0м')}
  if(user&&!told&&bags.every(b=>b.st==2)){told=true;say('8 мешков по 50\u00a0кг. Рычаг влево наберёт снова')}}

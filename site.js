@@ -29,29 +29,6 @@ function copy(text){const a=document.createElement('textarea');a.value=text;a.re
 /* шапка */
 const hd=$('#hd'),hdr=()=>hd.classList.toggle('on',scene.getBoundingClientRect().bottom<innerHeight-24);addEventListener('scroll',hdr,{passive:true});hdr();
 
-/* мотор 907: одноцилиндровый дизель, звук собран кодом. Включается только кнопкой, обороты растут от рычага */
-{const key=$('#key'),kt=key.lastElementChild,AC=window.AudioContext||window.webkitAudioContext;let X=null,out,hyd,ho,on=0,next=0,f=7,tm=0,V=[],TH,th=0,age=0;
- const buf=(s,fn)=>{const n=s*X.sampleRate|0,b=X.createBuffer(1,n,X.sampleRate),d=b.getChannelData(0);fn(d,n,X.sampleRate);return b};
- /* один хлопок: удар выхлопа, шум газов, дизельный стук. Мягкое насыщение даёт обертоны, и мотор слышно даже из динамика телефона */
- const pop=(d,n,sr)=>{let l=0,b1=0,b2=0,c1=0,c2=0,k1=0,k2=0,ph=0;const g=.9+Math.random()*.2,w=f=>2*Math.PI*f/sr,w1=w(190+Math.random()*40),w2=w(420+Math.random()*110),w3=w(1700+Math.random()*700);for(let i=0;i<n;i++){const t=i/sr,x=Math.random()*2-1;ph+=w(56+110*Math.exp(-t*44));
-   b1+=w1*b2;b2+=w1*(x*Math.exp(-t*34)-b1-.6*b2);c1+=w2*c2;c2+=w2*(x*Math.exp(-t*48)-c1-.42*c2);k1+=w3*k2;k2+=w3*(x*Math.exp(-t*130)-k1-.3*k2);l+=(x*Math.exp(-t*17)-l)*.2;
-   d[i]=g*Math.min(1,i/50)*Math.tanh(2.1*(Math.sin(ph)*Math.exp(-t*25)*.34+b1*.7+c1*1.05+k1*.85+l*.55))*.66*Math.min(1,(n-i)/800)}};
- const hit=(b,t,g,r=1)=>{const s=X.createBufferSource(),a=X.createGain();s.buffer=b;s.playbackRate.value=r;a.gain.value=g;s.connect(a).connect(out);s.start(t)};
- const tick=()=>{if(!on)return;const now=X.currentTime,load=Math.min(1,Math.abs(S.vth)/40+Math.abs(S.vta)/110+Math.min(.5,S.sp*2)),want=age<1.1?6:7.4+8.5*load;f+=(want-f)*.09;age+=.04;
-  while(next<now+.16){hit(V[Math.random()*V.length|0],Math.max(next,now),(.62+load*.3)*(.88+Math.random()*.24),.96+Math.random()*.08);next=Math.max(next,now)+1/f*(.975+Math.random()*.05)}
-  ho[0].frequency.setTargetAtTime(24*f,now,.05);ho[1].frequency.setTargetAtTime(48.3*f,now,.05);hyd.gain.setTargetAtTime(Math.min(.055,Math.abs(S.vth)*.0011+Math.abs(S.vta)*.0004),now,.05)};
- const start=()=>{if(!X){X=new AC;const cp=X.createDynamicsCompressor(),lp=X.createBiquadFilter(),dl=X.createDelay(.1),dg=X.createGain();out=X.createGain();lp.type='lowpass';lp.frequency.value=5200;dl.delayTime.value=.031;dg.gain.value=.2;out.connect(lp).connect(cp).connect(X.destination);lp.connect(dl).connect(dg).connect(cp);
-   V=[1,2,3,4,5,6].map(()=>buf(.26,pop));TH=buf(.3,(d,n,sr)=>{let l=0;for(let i=0;i<n;i++){const t=i/sr;l+=((Math.random()*2-1)-l)*.09;d[i]=(l*1.9+Math.sin(2*Math.PI*88*t)*.4)*Math.exp(-t*19)*Math.min(1,i/90)}});
-   hyd=X.createGain();hyd.gain.value=0;const hl=X.createBiquadFilter();hl.type='lowpass';hl.frequency.value=760;ho=[1,2].map(i=>{const o=X.createOscillator(),g=X.createGain();o.type=i==1?'sawtooth':'triangle';g.gain.value=i==1?.5:.35;o.frequency.value=180*i;o.connect(g).connect(hl);o.start();return o});hl.connect(hyd).connect(out)}
-  X.resume();on=1;age=0;f=3.4;const t=X.currentTime+.05;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(.72,t);
-  /* стартёр: пять сжатий, потом схватывает */
-  for(let i=0;i<5;i++)hit(V[i],t+i*.15,.16+i*.02,1.5);next=t+.86;clearInterval(tm);tm=setInterval(tick,40);thud=()=>{const n=X.currentTime;if(on&&n-th>.06){th=n;hit(TH,n,.5,.85+Math.random()*.35)}}};
- const stop=()=>{on=0;clearInterval(tm);thud=null;if(!X)return;const t=Math.max(X.currentTime,Math.min(next,X.currentTime+.2));hyd.gain.setTargetAtTime(0,X.currentTime,.04);[0,.2,.48,.86].forEach((d,i)=>hit(V[i],t+d,.5-i*.11,.95-i*.09))};
- const lab=v=>{key.setAttribute('aria-pressed',v);kt.textContent=v?'Заглушить':'Завести мотор'};
- if(!AC)key.remove();else{key.onclick=()=>{if(on){stop();lab(false)}else{start();lab(true);if(!user)say('Потяните рычаг')}};
-  /* ушли со сцены или свернули вкладку: тишина */
-  const vol=()=>{if(X)out.gain.setTargetAtTime(seen&&!document.hidden?.72:0,X.currentTime,.25)};document.addEventListener('visibilitychange',vol);inView(stage,()=>setTimeout(vol,60),{threshold:0})}}
-
 /* видео: крутятся, только пока их видно */
 let lastS=0;addEventListener('scroll',()=>{lastS=performance.now()},{passive:true});
 const rest=f=>{const t=setInterval(()=>{if(performance.now()-lastS>150){clearInterval(t);f()}},60);return t}; // включаем, когда прокрутка замерла: старт видео не дёргает страницу
