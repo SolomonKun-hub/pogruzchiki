@@ -64,8 +64,12 @@ near(ph,()=>{vc.preload='auto';if(calm)return;ph.classList.add('go');auto1=setTi
 inView(ph,v=>{if(ph.dataset.s=='talk')v?vc.play().catch(()=>{}):vc.pause()});
 
 /* объёмная модель и глобус: код приезжает, когда до них полтора экрана. Нет WebGL, остаётся плоский чертёж */
-/* картинки ниже готовим за три экрана: быстрая прокрутка не упирается в пустоту. Но только после погрузчика */
-load.then(()=>setTimeout(()=>{for(const i of document.querySelectorAll('img[loading=lazy]'))near(i,()=>i.loading='eager',{rootMargin:'2600px 0px'})},1500));
+/* картинки грузятся целым блоком и заранее; на быстром компьютере остальные докачиваются по одной, чтобы прыжок по меню не попадал в пустоту */
+load.then(()=>setTimeout(async()=>{
+ for(const s of $$('main>*,footer'))near(s,()=>s.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager'),{rootMargin:'2600px 0px'});
+ const c=navigator.connection;if(innerWidth<761||c&&(c.saveData||c.downlink<4))return;
+ for(const i of $$('img[loading=lazy]')){if(i.loading!='lazy')continue;i.loading='eager';if(!i.complete)await new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})})}
+},1500));
 const lazy=(el,src,bad)=>near(el,()=>{const s=document.createElement('script');s.src=src;s.onerror=bad;document.body.append(s)},{rootMargin:'1500px 0px'});
 {const b=$('#m3b');let ok=0;try{ok=!!document.createElement('canvas').getContext('webgl')}catch{}const flat=()=>b.classList.add('flat');if(ok)lazy(b,$('#m3').dataset.src,flat);else flat();lazy($('#ship'),$('#gl').dataset.src)}
 
@@ -91,8 +95,8 @@ const lazy=(el,src,bad)=>near(el,()=>{const s=document.createElement('script');s
 /* все модели: стопка мешков, которую машина поднимает, вырастает из-под земли и поднимает её саму */
 $$('.pile').forEach(s=>{const n=+s.dataset.n,R=Math.ceil(n/5),H=R*21+5;s.setAttribute('viewBox',`0 0 206 ${H}`);
  s.innerHTML=Array.from({length:R},(_,r)=>Array.from({length:Math.min(5,n-r*5)},(_,k)=>`<use href="#bag" x="${(k+(n-r*5<5?1:0))*40+(r%2?5:1)}" y="${H-25-r*21}" width="40" height="24.4"/>`).join('')).join('')});
-/* мешки растут, когда картинки машин уже готовы, но ждут не дольше 1,8 с */
-if(!calm)near($('.ln'),()=>Promise.race([Promise.all($$('.lf img').map(i=>{i.loading='eager';return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,1800))]).then(()=>$('#all').classList.add('go')),{threshold:.45});
+/* мешки растут, когда картинки машин уже готовы, но ждут не дольше 5 с */
+if(!calm)near($('.ln'),()=>Promise.race([Promise.all($$('.lf img').map(i=>{i.loading='eager';return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,5000))]).then(()=>$('#all').classList.add('go')),{threshold:.45});
 
 /* погрузчик или грузчики */
 {const R=[1,2,3].map(i=>$('#r'+i)),out=R.map(r=>r.previousElementSibling),mon=$('#mon');let ax=0;
@@ -173,8 +177,8 @@ near($('#eq'),()=>{$('#eq').classList.add('go');$('#rdr').classList.add('go')},{
  const fl=document.createElement('canvas');fl.width=600;fl.height=450;const fc=fl.getContext('2d'),mk=document.createElement('canvas'),mc=mk.getContext('2d');
  let w=0,h=0,r=1,s=1,ox=0,gy=0,sh2=0,small=0,on=0,run=0,last=0,kk=0,puff=[],post=0,sw=0;
  const BP=[158,262];
- const fit=()=>{w=es.clientWidth;h=es.clientHeight;r=Math.min(devicePixelRatio||1,2,Math.sqrt(5e6/(w*h)));cv2.width=mk.width=w*r;cv2.height=mk.height=h*r;small=w<=760||w/h<1.02;ft.classList.toggle('in',!small);const fh=small?0:ft.offsetHeight;ft.style.marginTop=small?'':-fh+'px';sh2=sign.offsetHeight;const q=pose(HI,-base(HI)),b=q.bk(BP),head=et.offsetTop+et.offsetHeight;
-  gy=h-(small?Math.max(84,h*.13):Math.max(104,fh+16));const top=small?head+14:84;s=Math.min((gy-top-sh2)/(GY-b[1]),small?(w*1.02)/1262:w*.5/1262);ox=small?(w-1262*s)/2+w*.01:w-1262*s-Math.max(26,w*.05);post=sh2/s-10;sw=sign.offsetWidth};
+ const fit=()=>{w=es.clientWidth;h=es.clientHeight;r=Math.min(devicePixelRatio||1,2,Math.sqrt(5e6/(w*h)));cv2.width=mk.width=w*r;cv2.height=mk.height=h*r;small=w<=760||w/h<1.02;const ov=!small&&h>500;ft.classList.toggle('in',ov);const fh=ov?ft.offsetHeight:0;ft.style.marginTop=ov?-fh+'px':'';sh2=sign.offsetHeight;const q=pose(HI,-base(HI)),b=q.bk(BP),head=et.offsetTop+et.offsetHeight;
+  gy=h-(small?Math.max(84,h*.13):ov?Math.max(104,fh+16):58);const top=small?head+14:84;s=Math.min((gy-top-sh2)/(GY-b[1]),small?(w*1.02)/1262:w*.5/1262);ox=small?(w-1262*s)/2+w*.01:w-1262*s-Math.max(26,w*.05);post=sh2/s-10;sw=sign.offsetWidth};
  M.mid=(c,q)=>{const a=q.bk(BP),b=q.bk([BP[0],BP[1]-post]);c.lineCap='butt';c.strokeStyle='#024b54';c.lineWidth=17/ (s/.5>1?1:1);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.strokeStyle='#ffc21a';c.lineWidth=9;c.stroke()};
  function paint(t,k){const day=k,horizon=gy-3,cx=ox+640*s,Rm=Math.min(660*s,w*.56),R=mix(Rm*.34,Rm,ss(0,.85,k)),cy=mix(-R*.2+h*.12,gy-Rm*.42,ss(0,.9,k)),op=ss(.12,.85,k);
   c.setTransform(r,0,0,r,0,0);c.fillStyle=cm(SKY,day);c.fillRect(0,0,w,h);
